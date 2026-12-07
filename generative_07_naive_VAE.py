@@ -74,15 +74,13 @@ class VariationalAutoEncoder(nn.Module):
 			down_block(3, 32),
 			down_block(32, 64),
 			down_block(64, 128),
-			down_block(128, 256),
-			down_block(256, 256)
+			down_block(128, 256)
 		)
 		self.flat_dim = 256 * 4 * 4
 		self.fc_mu = nn.Linear(self.flat_dim, latent_dim)
 		self.fc_logvar = nn.Linear(self.flat_dim, latent_dim)
 		self.fc_dec = nn.Linear(latent_dim, self.flat_dim)
 		self.decoder_conv = nn.Sequential(
-			up_block(256, 256),
 			up_block(256, 128),
 			up_block(128, 64),
 			up_block(64, 32),
