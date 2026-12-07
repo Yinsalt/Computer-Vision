@@ -64,27 +64,42 @@ pip install lpips scikit-learn
 
 ## Datasets
 
-| Dataset | Used in | Content | Images | Download |
-|---------|---------|---------|--------|----------|
-| [MNIST](http://yann.lecun.com/exdb/mnist/) | 01 | handwritten digits, 10 classes, 28×28 grayscale | 60,000 train / 10,000 test | automatic (torchvision) |
-| [Fashion-MNIST](https://github.com/zalandoresearch/fashion-mnist) | 02 | clothing items from Zalando, 10 classes, 28×28 grayscale | 60,000 train / 10,000 test | automatic (torchvision) |
-| [CIFAR-10](https://www.cs.toronto.edu/~kriz/cifar.html) | 03 | everyday objects and animals, 10 classes, 32×32 color | 50,000 train / 10,000 test | automatic (torchvision) |
-| [SVHN](http://ufldl.stanford.edu/housenumbers/) | 04 | house numbers from Google Street View, digits 0–9, 32×32 color | 73,257 train / 26,032 test | automatic (torchvision) |
-| [GTSRB](https://benchmark.ini.rub.de/) | 05 | German traffic signs, 43 classes, color, different sizes | torchvision `train` / `test` split | automatic (torchvision) |
-| [Cat faces 64×64](https://www.kaggle.com/datasets/spandan2/cats-faces-64x64-for-generative-models) | 06, 07, 08 | cropped cat faces, no labels, 64×64 color | all images, 10 % held out for validation | by hand (Kaggle) |
+All datasets live in `./data`, relative to the directory you start the script from. Five of them are downloaded automatically, one has to be downloaded by hand.
 
-SVHN also has an `extra` split with more than 500,000 easier images. It is not used here.
+| Dataset | Used in | Download | Where in the code | Ends up in |
+|---------|---------|----------|-------------------|------------|
+| MNIST | 01 | automatic | `classification_01_MNIST.py`, lines 16–17: `datasets.MNIST(..., download=True)` | `data/MNIST/` |
+| Fashion-MNIST | 02 | automatic | `classification_02_FMNIST.py`, lines 26–27: `datasets.FashionMNIST(..., download=True)` | `data/FashionMNIST/` |
+| CIFAR-10 | 03 | automatic | `classification_03_CIFAR10.py`, lines 32–33: `datasets.CIFAR10(..., download=True)` | `data/cifar-10-batches-py/` |
+| SVHN | 04 | automatic | `classification_04_SVHN.py`, lines 21–22: `datasets.SVHN(..., download=True)` | `data/train_32x32.mat`, `data/test_32x32.mat` |
+| GTSRB | 05 | automatic | `classification_05_GTSRB.py`, lines 33–34: `datasets.GTSRB(..., download=True)` | `data/gtsrb/` |
+| Cat faces 64×64 | 06, 07, 08 | **by hand** | only read, never downloaded: `DATA_PATH` in `generative_06_AutoEncoder.py` (line 13), `generative_07_naive_VAE.py` (line 15), `generative_08_gmm_VAE.py` (line 17) | `data/cats/` |
 
-All datasets end up in `./data`. The torchvision datasets are downloaded on the first run of the script that uses them.
+### Automatic downloads (01–05)
 
-The cat faces have to be downloaded once by hand. The easiest way is the Kaggle CLI, which needs a Kaggle account and an API token (see the [Kaggle API docs](https://github.com/Kaggle/kaggle-api)):
+Nothing to do. torchvision downloads the dataset the first time you run the script and reuses the files on every later run. SVHN additionally needs `scipy` installed, see Setup.
+
+### Manual download: cat faces (06–08)
+
+The cat faces come from Kaggle (dataset `spandan2/cats-faces-64x64-for-generative-models`). Download them once, before you run Part 06. There are two ways.
+
+**Option A: Kaggle CLI**
+
+1. Log in on kaggle.com, open your account settings and click "Create New Token" in the API section. This downloads a file `kaggle.json`.
+2. Put that file into `~/.kaggle/kaggle.json` (Windows: `C:\Users\<your name>\.kaggle\kaggle.json`). On Linux and macOS, run `chmod 600 ~/.kaggle/kaggle.json`.
+3. From the repository root, run:
 
 ```bash
 pip install kaggle
 kaggle datasets download -d spandan2/cats-faces-64x64-for-generative-models -p data/cats --unzip
 ```
 
-The scripts search `./data/cats` recursively for `.jpg`, `.jpeg` and `.png` files, so the folder structure inside does not matter.
+**Option B: Browser**
+
+1. Open https://www.kaggle.com/datasets/spandan2/cats-faces-64x64-for-generative-models and click "Download" (needs a Kaggle account).
+2. Unzip the archive into `data/cats` in the repository root.
+
+The scripts search `data/cats` recursively for `.jpg`, `.jpeg` and `.png` files, so subfolders inside it do not matter. If the folder is empty or missing, `CatDataset` finds no images and the script stops before training with `ValueError: num_samples should be a positive integer value, but got num_samples=0`. That error means the download step was skipped or the files are in the wrong folder.
 
 ## Running
 
