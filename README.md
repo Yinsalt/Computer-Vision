@@ -1,4 +1,4 @@
-# Computer Vision from the ground up
+# Computer Vision from the ground up - PART 1 of the tutorial series
 
 Code for a YouTube tutorial series on deep learning and computer vision in PyTorch.
 
