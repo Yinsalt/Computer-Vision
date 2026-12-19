@@ -36,21 +36,20 @@ class FMNIST_CNN(nn.Module):
 	def __init__(self, OUTPUT_SIZE=10):
 		super().__init__()
 		self.conv_net = nn.Sequential(
-			nn.Conv2d(1,32,3,1,1),
+			nn.Conv2d(1, 32, 3, 1, 1),
 			nn.ReLU(),
 			nn.MaxPool2d(2),
 			nn.Dropout(0.1),
+			nn.Conv2d(32, 64, 3, 1, 1),
 			nn.ReLU(),
-			nn.Conv2d(32,64,3,1,1),
 			nn.MaxPool2d(2)
 		)
 		self.MLP = nn.Sequential(
 			nn.Flatten(),
-			nn.ReLU(),
-			nn.Linear(64*7*7,128),
+			nn.Linear(64*7*7, 128),
 			nn.ReLU(),
 			nn.Dropout(0.2),
-			nn.Linear(128,OUTPUT_SIZE)
+			nn.Linear(128, OUTPUT_SIZE)
 		)
 
 	def forward(self,x):
