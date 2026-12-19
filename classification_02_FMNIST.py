@@ -46,6 +46,7 @@ class FMNIST_CNN(nn.Module):
 		)
 		self.MLP = nn.Sequential(
 			nn.Flatten(),
+			nn.ReLU(),
 			nn.Linear(64*7*7,128),
 			nn.ReLU(),
 			nn.Dropout(0.2),
